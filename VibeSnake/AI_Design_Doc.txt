@@ -1,0 +1,20 @@
+DESIGN
+Classic Snake. 800x600 window. 20×20 pixel grid (so 40×30 cells). A snake of three segments starts in the middle, moving right. Arrow keys (and WASD) change direction; you can’t reverse into yourself. An apple appears at a random empty cell. Eating it grows the snake by one and scores a point. Hitting a wall or your own body ends the game. Press R to restart. Speed increases slightly as you eat.
+---------------------------------------------------------------------------------
+ROUND 1
+I’m building Snake in C++ with SDL 3 (not SDL 2 — the API changed). One source file, main.cpp. 800x600 window, 20-pixel grid cells, so 40 columns and 30 rows. Show me a complete program that opens the window, runs a basic game loop with SDL_PollEvent, and renders a snake of three segments as filled rectangles centered on the grid, plus a red apple at a fixed cell (20, 15). No movement yet — just rendering the initial state. Use a struct Cell { int x; int y; }; for grid coordinates. Use std::vector<Cell> for the snake body. Quit on Esc or the window’s X. Clear the window to a dark blue-grey before drawing. Render snake segments in green.
+---------------------------------------------------------------------------------
+ROUND 2
+Add timed movement. The snake should advance one cell every 125 milliseconds. Use SDL_GetTicks to track when the last move happened. The head moves in its current direction (default: right, which is dx=+1, dy=0). To move the snake one step, prepend a new head cell and pop the tail. Add a dir Cell field for the current direction. Don’t worry about input yet — I want to see the snake glide rightward to confirm the movement is working.
+---------------------------------------------------------------------------------
+ROUND 3
+Now wire up input. Arrow keys and WASD both change the snake’s direction. Crucial constraint: the player cannot reverse directly into the snake — e.g., if the snake is moving right, pressing Left should be ignored. Add a pendingDir field that gets updated by input, and copy pendingDir into dir at the start of each movement tick (not on every input event). This is the standard fix for the ‘I pressed two keys in one tick’ bug.
+---------------------------------------------------------------------------------
+ROUND 4
+Now the apple mechanic. When the snake’s head moves onto the apple cell, three things happen: (1) the score goes up by 1, (2) the snake grows by one segment (achieve this by not popping the tail this tick), and (3) the apple respawns at a random empty cell — one that’s not currently inside the snake. Add a helper randomEmptyCell(const std::vector<Cell>&) that returns a Cell. Seed the RNG with srand((unsigned)time(nullptr)) once at startup.
+---------------------------------------------------------------------------------
+ROUND 5
+Now the death conditions. The game ends if the snake’s new head position would be off the grid (x < 0, x >= kGridCols, y < 0, y >= kGridRows) OR if it collides with any segment of its own body. When this happens, set gameOver = true and stop moving the snake (the timer tick should early-out if gameOver). Also draw a semi-transparent black overlay over the whole window when game over, so the player sees clearly that the run is done. Pressing R when gameOver is true should reset everything to a fresh game state.
+---------------------------------------------------------------------------------
+ROUND 6
+Last round. Two polish things: (1) update the window’s title bar to show the score, e.g. ‘Vibe Snake — Score: 5’, whenever the player eats an apple. Use SDL_SetWindowTitle. (2) Draw subtle dim grid lines so the player can see the grid clearly without it being distracting. Use a slightly-lighter-than-background color, e.g. RGB(28, 28, 36).

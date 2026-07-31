@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="VibeSnake/VibeSnake.vcxproj" Id="9515e8ca-4be6-44fe-88e1-35e10f486feb" />
+</Solution>
